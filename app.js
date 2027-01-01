@@ -1,55 +1,72 @@
-/* CAP TABLE — Series 01
-   Static client. No account, no server, no custody.
-   The wallet signs; the memo is the receipt. */
+/* CAP TABLE — Series 02
+   A 0.25 SOL inscription and a one-in-six-thousand draw for up to 100 real xStock shares.
+   Static client. No account, no server, no custody. The wallet signs; the memo is the receipt. */
 
 (() => {
   'use strict';
 
   const CONFIG = {
-    treasury: 'GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp',
+    pool: 'GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp',
+    house: '4mNEoWmVAYtfQFkMt34hyrMQVP3JBVTxszbhopLNfsxi',
     memoProgram: 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr',
     ticketSol: 0.25,
+    poolSol: 0.20,
+    houseSol: 0.05,
     maxQty: 3,
-    maturityDays: 90,
-    unitDivisor: 1000,
-    series: 'S01',
+    claimDays: 90,
+    jackpotOneIn: 6000,
+    maxShares: 100,
+    solUsdFallback: 60,
     rpcUrls: [
       'https://solana-rpc.publicnode.com',
       'https://solana-mainnet.gateway.tatum.io'
     ],
-    solUsdFallback: 60,
     assets: {
-      GOOGL: {
+      QQQX: {
         order: 1,
-        label: 'Google',
-        full: 'ALPHABET INC. · GOOGL',
-        ticker: 'GOOGL',
-        markUsd: 260.0,
-        weight: 0.35
+        label: 'QQQ',
+        full: 'INVESCO QQQ TRUST · QQQX',
+        ticker: 'QQQX',
+        mint: 'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ',
+        fallbackUsd: 663.15,
+        weight: 0.25
       },
-      SPCX: {
+      GOOGLX: {
         order: 2,
-        label: 'SpaceX',
-        full: 'SPACEX · SPCX',
-        ticker: 'SPCX',
-        markUsd: 180.0,
-        weight: 0.35
+        label: 'Google',
+        full: 'ALPHABET INC. · GOOGLX',
+        ticker: 'GOOGLX',
+        mint: 'XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN',
+        fallbackUsd: 281.26,
+        weight: 0.25
       },
-      CLAUDE: {
+      SPCXx: {
         order: 3,
+        label: 'SpaceX',
+        full: 'SPACE EXPLORATION TECHNOLOGIES · SPCXx',
+        ticker: 'SPCXx',
+        mint: 'Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8',
+        fallbackUsd: 153.38,
+        weight: 0.25
+      },
+      ANTx: {
+        order: 4,
         label: 'Claude',
-        full: 'ANTHROPIC · CLAUDE',
-        ticker: 'CLAUDE',
-        markUsd: 90.0,
-        weight: 0.30
+        full: 'ANTHROPIC · ANTx',
+        ticker: 'ANTx',
+        mint: 'XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL',
+        fallbackUsd: 142.91,
+        weight: 0.25
       }
     },
-    minUnits: 60,
-    modeUnits: 80,
-    maxUnits: 100
+    legacy: {
+      GOOGL: { label: 'Google', full: 'ALPHABET INC. · GOOGL', ticker: 'GOOGL' },
+      SPCX: { label: 'SpaceX', full: 'SPACEX · SPCX', ticker: 'SPCX' },
+      CLAUDE: { label: 'Claude', full: 'ANTHROPIC · CLAUDE', ticker: 'CLAUDE' }
+    }
   };
 
-  const ASSET_ORDER = ['GOOGL', 'SPCX', 'CLAUDE'];
+  const ORDER = ['QQQX', 'GOOGLX', 'SPCXx', 'ANTx'];
   const MEMO = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
   const RPC_TIMEOUT_MS = 15000;
 
@@ -63,11 +80,13 @@
     qty: 1,
     holder: '',
     solUsd: CONFIG.solUsdFallback,
+    prices: Object.fromEntries(ORDER.map((s) => [s, CONFIG.assets[s].fallbackUsd])),
+    poolSol: null,
     lastCert: null,
     chainItems: [],
     localItems: loadLocal(),
     wallets: [],
-    registerLoaded: false,
+    registerLoading: false,
     registerError: false,
     autoConnectTried: false
   };
@@ -100,6 +119,14 @@
     } catch (_) { return '—'; }
   }
 
+  function fmtShares(n) {
+    const v = Number(n) || 0;
+    if (v <= 0) return '0';
+    if (v >= 100) return '100';
+    if (v >= 1) return v.toFixed(v % 1 === 0 ? 0 : 2);
+    return v.toFixed(2);
+  }
+
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replaceAll('&', '&amp;')
@@ -115,7 +142,7 @@
     el.textContent = msg;
     el.className = 'toast show' + (kind === 'err' ? ' err' : '');
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => { el.className = 'toast'; }, 3400);
+    toast._t = setTimeout(() => { el.className = 'toast'; }, 3600);
   }
 
   function setStatus(msg, kind) {
@@ -143,26 +170,15 @@
     return out;
   }
 
-  function triangular(a, mode, b, u1, u2) {
-    const f = (mode - a) / (b - a);
-    if (u1 < f) return a + Math.sqrt(u1 * (b - a) * (mode - a));
-    return b - Math.sqrt((1 - u1) * (b - a) * (b - mode));
-  }
-
   function drawFromSeed(seed) {
     const bytes = hexToBytes(seed);
     if (bytes.length < 6) throw new Error('Seed must contain at least 6 bytes of hex.');
     const roll = ((bytes[0] << 8) | bytes[1]) % 1000;
-    let cum = 0;
-    let asset = ASSET_ORDER[ASSET_ORDER.length - 1];
-    for (const sym of ASSET_ORDER) {
-      cum += Math.round(CONFIG.assets[sym].weight * 1000);
-      if (roll < cum) { asset = sym; break; }
-    }
-    const u1 = ((bytes[2] << 8) | bytes[3]) / 65536;
-    const u2 = ((bytes[4] << 8) | bytes[5]) / 65536;
-    const units = clamp(Math.round(triangular(CONFIG.minUnits, CONFIG.modeUnits, CONFIG.maxUnits, u1, u2)), CONFIG.minUnits, CONFIG.maxUnits);
-    return { asset, units, seed: String(seed).toLowerCase() };
+    const bucket = Math.min(3, Math.floor(roll / 250));
+    const asset = ORDER[bucket];
+    const u32 = (((bytes[2] << 24) | (bytes[3] << 16) | (bytes[4] << 8) | bytes[5]) >>> 0);
+    const jackpot = (u32 / 4294967296) < (1 / CONFIG.jackpotOneIn);
+    return { asset, jackpot, seed: String(seed).toLowerCase() };
   }
 
   /* ---------- wallet connection ---------- */
@@ -216,7 +232,7 @@
       state.connected = true;
       attachProviderEvents(entry.provider);
       closeModal('walletModal');
-      setStatus('Wallet connected. Set a name and sign to inscribe.');
+      setStatus('Wallet connected. One ticket is 0.25 SOL.');
       updateUI();
       refreshBalance();
       loadRegister(true);
@@ -274,8 +290,7 @@
     const list = $('walletList');
     const sub = $('walletModalSub');
     const title = $('walletModalTitle');
-    const wallets = state.wallets;
-    if (!wallets.length) {
+    if (!state.wallets.length) {
       title.textContent = 'No wallet detected';
       sub.textContent = 'No account, no email, no signup. Install a Solana wallet, then connect.';
       list.innerHTML = [
@@ -287,9 +302,9 @@
     }
     title.textContent = 'Connect a wallet';
     sub.textContent = 'No account, no email. The wallet signs; the chain keeps the receipt.';
-    list.innerHTML = wallets.map((w, i) => `<button class="wallet-option" type="button" data-wallet-index="${i}">${escapeHtml(w.name)}<small>${w.id === 'phantom' ? 'Detected' : 'Detected'}</small></button>`).join('');
+    list.innerHTML = state.wallets.map((w, i) => `<button class="wallet-option" type="button" data-wallet-index="${i}">${escapeHtml(w.name)}<small>Detected</small></button>`).join('');
     list.querySelectorAll('[data-wallet-index]').forEach((btn) => {
-      btn.addEventListener('click', () => connectProvider(wallets[Number(btn.dataset.walletIndex)]));
+      btn.addEventListener('click', () => connectProvider(state.wallets[Number(btn.dataset.walletIndex)]));
     });
   }
 
@@ -330,13 +345,12 @@
   const { PublicKey, Transaction, SystemProgram, TransactionInstruction, Connection } = window.solanaWeb3;
   const connections = CONFIG.rpcUrls.map((u) => new Connection(u, 'confirmed'));
 
-  function getConnection() {
-    return connections[0];
-  }
+  function getConnection() { return connections[0]; }
 
-  async function rpcFetch(method, params) {
+  async function rpcFetch(method, params, primaryOnly = false) {
     let lastErr;
-    for (const url of CONFIG.rpcUrls) {
+    const urls = primaryOnly ? CONFIG.rpcUrls.slice(0, 1) : CONFIG.rpcUrls;
+    for (const url of urls) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), RPC_TIMEOUT_MS);
       try {
@@ -359,41 +373,12 @@
     throw lastErr || new Error('RPC unavailable');
   }
 
-  async function rpcBatch(calls) {
-    let lastErr;
-    for (const url of CONFIG.rpcUrls) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), RPC_TIMEOUT_MS);
-      try {
-        const body = calls.map((c, i) => ({ jsonrpc: '2.0', id: i + 1, method: c.method, params: c.params }));
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          signal: ctrl.signal
-        });
-        const json = await res.json();
-        if (!Array.isArray(json)) throw new Error('Batch RPC failed');
-        const byId = new Map(json.map((r) => [String(r.id), r]));
-        clearTimeout(timer);
-        return calls.map((_, i) => {
-          const r = byId.get(String(i + 1));
-          return r && r.result !== undefined ? r.result : null;
-        });
-      } catch (err) {
-        clearTimeout(timer);
-        lastErr = err;
-      }
-    }
-    throw lastErr || new Error('RPC batch unavailable');
-  }
-
   async function getLatestBlockhash() {
     const result = await rpcFetch('getLatestBlockhash', [{ commitment: 'confirmed' }]);
     return { blockhash: result.value.blockhash, lastValidBlockHeight: result.value.lastValidBlockHeight };
   }
 
-  async function sendAndConfirm(provider, tx, blockhash, lastValidBlockHeight) {
+  async function sendAndConfirm(provider, tx) {
     const signed = await provider.signTransaction(tx);
     const raw = signed.serialize();
     let sig = null;
@@ -404,24 +389,13 @@
         if (sig) break;
       } catch (err) {
         lastErr = err;
-        // If the first endpoint already accepted it, the second may say "already processed".
-        const msg = String((err && err.message) || '');
-        if (/already processed|already been processed/i.test(msg)) {
-          try {
-            const status = await conn.getSignatureStatuses([raw]);
-            // not enough to recover the signature from raw, so continue
-          } catch (_) {}
-        }
       }
     }
     if (!sig) throw lastErr || new Error('Could not broadcast the transaction.');
     const start = Date.now();
     while (Date.now() - start < 90000) {
       try {
-        const status = await Promise.race([
-          rpcFetch('getSignatureStatuses', [[sig], { searchTransactionHistory: true }]),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('status timeout')), 5000))
-        ]);
+        const status = await rpcFetch('getSignatureStatuses', [[sig], { searchTransactionHistory: true }]);
         const s = status && status.value && status.value[0];
         if (s) {
           if (s.err) throw new Error('Transaction failed on-chain: ' + JSON.stringify(s.err));
@@ -431,55 +405,152 @@
         }
       } catch (err) {
         if (String(err.message || '').includes('failed on-chain')) throw err;
-        // keep polling
       }
       await sleep(1500);
     }
     throw new Error('Confirmation timed out. Check Solscan: ' + sig);
   }
 
-  /* ---------- inscription ---------- */
+  /* ---------- market marks + pool ---------- */
+
+  async function fetchSolPrice() {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd', { signal: ctrl.signal });
+      clearTimeout(timer);
+      const data = await res.json();
+      const price = Number(data?.solana?.usd);
+      if (price > 0) state.solUsd = price;
+    } catch (_) { /* fallback mark */ }
+  }
+
+  async function fetchPrices() {
+    await Promise.all(ORDER.map(async (sym) => {
+      const asset = CONFIG.assets[sym];
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 6000);
+        const res = await fetch(`https://lite-api.jup.ag/tokens/v2/search?query=${encodeURIComponent(asset.mint)}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        const arr = await res.json();
+        const t = Array.isArray(arr) ? (arr.find((x) => x.id === asset.mint) || arr[0]) : null;
+        const price = Number(t?.usdPrice);
+        if (price > 0) state.prices[sym] = price;
+      } catch (_) { /* keep fallback */ }
+    }));
+  }
+
+  function assetMark(sym) {
+    const a = CONFIG.assets[sym];
+    if (!a) return 0;
+    return state.prices[sym] || a.fallbackUsd;
+  }
+
+  function updateMarks() {
+    for (const sym of ORDER) {
+      const el = $('mark-' + sym);
+      if (el) el.textContent = usdStr(assetMark(sym));
+    }
+  }
+
+  async function getPoolBalance() {
+    try {
+      const result = await rpcFetch('getBalance', [CONFIG.pool, { commitment: 'confirmed' }]);
+      if (result && typeof result.value === 'number') return result.value / 1e9;
+    } catch (_) {}
+    return null;
+  }
+
+  function currentMaxShares(sym, poolSol) {
+    const p = assetMark(sym);
+    if (!p) return 0;
+    const raw = (poolSol * state.solUsd) / p;
+    return Math.min(CONFIG.maxShares, Math.floor(raw * 100) / 100);
+  }
+
+  function renderPoolCoverage(poolSol) {
+    const el = $('poolCoverage');
+    if (!el) return;
+    if (poolSol == null) { el.textContent = 'Pool read unavailable.'; return; }
+    el.innerHTML = ORDER.map((sym) => {
+      const sh = currentMaxShares(sym, poolSol);
+      return `<span><b>${escapeHtml(CONFIG.assets[sym].ticker)}</b> ${fmtShares(sh)} sh</span>`;
+    }).join('');
+  }
+
+  async function refreshPool() {
+    const poolSol = await getPoolBalance();
+    state.poolSol = poolSol;
+    const balEl = $('poolBalance');
+    const usdEl = $('poolUsd');
+    if (poolSol == null) {
+      if (balEl) balEl.textContent = '—';
+      if (usdEl) usdEl.textContent = 'RPC unavailable';
+      renderPoolCoverage(null);
+      return;
+    }
+    if (balEl) balEl.textContent = poolSol.toFixed(4) + ' SOL';
+    if (usdEl) usdEl.textContent = '≈ ' + usdStr(poolSol * state.solUsd) + ' at SOL $' + state.solUsd.toFixed(2);
+    renderPoolCoverage(poolSol);
+  }
+
+  async function refreshMarket() {
+    await Promise.allSettled([fetchSolPrice(), fetchPrices()]);
+    updateMarks();
+    updateUI();
+    await refreshPool();
+  }
+
+  /* ---------- tickets ---------- */
 
   function holderName() {
     const raw = ($('holderInput')?.value || '').replace(/\s+/g, ' ').trim();
     return (raw || 'THE BEARER').slice(0, 24).toUpperCase();
   }
 
-  function ticketLamports() {
-    return Math.round(CONFIG.ticketSol * 1e9);
+  function totalLamports() {
+    return Math.round(CONFIG.ticketSol * 1e9) * state.qty;
   }
 
-  function totalLamports() {
-    return ticketLamports() * state.qty;
+  function poolLamports() {
+    return Math.round(CONFIG.poolSol * 1e9) * state.qty;
+  }
+
+  function houseLamports() {
+    return Math.round(CONFIG.houseSol * 1e9) * state.qty;
   }
 
   async function mint() {
     if (state.busy) return;
     if (!state.connected || !state.provider) { openConnect(); return; }
     if (!window.solanaWeb3) { setStatus('Solana library failed to load.', 'err'); return; }
-    if (state.qty < 1 || state.qty > CONFIG.maxQty) { setStatus('Choose 1 to 3 inscriptions.', 'err'); return; }
-    if (state.balance != null && state.balance * 1e9 < totalLamports() + 100000) {
-      setStatus('Not enough SOL. You need about ' + solStr(totalLamports() / 1e9 + 0.0001) + ' plus network fees.', 'err');
-      return;
-    }
+    if (state.qty < 1 || state.qty > CONFIG.maxQty) { setStatus('Choose 1 to 3 tickets.', 'err'); return; }
 
     state.busy = true;
     updateUI();
-    setStatus('Preparing your inscription…');
+    setStatus('Preparing your ticket…');
     let pendingSig = null;
     try {
+      await Promise.allSettled([fetchSolPrice(), fetchPrices()]);
       const payer = new PublicKey(state.wallet);
       const blockRef = await getLatestBlockhash();
       const blockhash = blockRef.blockhash;
+      const poolBefore = await getPoolBalance();
+      if (poolBefore == null) throw new Error('Could not read the prize pool. Try again.');
       const now = Math.floor(Date.now() / 1000);
-      const maturity = now + CONFIG.maturityDays * 86400;
-      const draws = [];
+      const maturity = now + CONFIG.claimDays * 86400;
+      const certs = [];
 
       for (let i = 0; i < state.qty; i++) {
         const seed = (await sha256Hex(`${blockhash}|${state.wallet}|${i}`)).slice(0, 16);
-        const draw = drawFromSeed(seed);
-        draws.push({
-          ...draw,
+        const d = drawFromSeed(seed);
+        const shares = d.jackpot
+          ? Math.min(CONFIG.maxShares, Math.floor(((poolBefore + CONFIG.poolSol * state.qty) * state.solUsd / assetMark(d.asset)) * 100) / 100)
+          : 0;
+        certs.push({
+          ...d,
+          shares,
           serial: seed.slice(0, 6).toUpperCase(),
           holder: holderName(),
           ts: now,
@@ -489,22 +560,20 @@
       }
 
       const tx = new Transaction();
-      tx.add(SystemProgram.transfer({
-        fromPubkey: payer,
-        toPubkey: new PublicKey(CONFIG.treasury),
-        lamports: totalLamports()
-      }));
-      for (const d of draws) {
+      tx.add(SystemProgram.transfer({ fromPubkey: payer, toPubkey: new PublicKey(CONFIG.pool), lamports: poolLamports() }));
+      tx.add(SystemProgram.transfer({ fromPubkey: payer, toPubkey: new PublicKey(CONFIG.house), lamports: houseLamports() }));
+      for (const c of certs) {
         const memo = JSON.stringify({
-          p: 'captable',
-          v: 1,
-          h: d.holder,
-          a: d.asset,
-          u: d.units,
-          s: d.seed,
-          t: d.ts,
-          m: d.maturity,
-          ...(d.index === 0 && state.qty > 1 ? { q: state.qty, i: d.index } : {})
+          p: 'capjack',
+          v: 2,
+          h: c.holder,
+          a: c.asset,
+          w: c.shares,
+          j: c.jackpot ? 1 : 0,
+          s: c.seed,
+          t: c.ts,
+          m: c.maturity,
+          ...(state.qty > 1 ? { q: state.qty, i: c.index } : {})
         });
         tx.add(new TransactionInstruction({
           programId: new PublicKey(MEMO),
@@ -516,27 +585,30 @@
       tx.recentBlockhash = blockhash;
 
       setStatus('Confirm the signature in your wallet…');
-      const result = await sendAndConfirm(state.provider, tx, blockhash, blockRef.lastValidBlockHeight);
+      const result = await sendAndConfirm(state.provider, tx);
       pendingSig = result.sig;
 
-      const certs = draws.map((d) => ({ ...d, sig: result.sig, genesis: false }));
-      state.lastCert = certs[0];
-      state.localItems = [...certs, ...state.localItems].slice(0, 80);
+      const items = certs.map((c) => ({ ...c, sig: result.sig, series: 'S02', genesis: false }));
+      state.lastCert = items[0];
+      state.localItems = [...items, ...state.localItems].slice(0, 80);
       saveLocal();
       renderCert(state.lastCert);
-      setStatus(
-        state.qty === 1
-          ? `Inscribed. No. ${certs[0].serial} is live on Solana.`
-          : `Inscribed. ${state.qty} certificates are live: ${certs.map((c) => c.serial).join(', ')}.`,
-        'ok'
-      );
-      toast('Sealed on Solana · ' + shortAddr(result.sig, 6, 6));
+
+      const wins = items.filter((c) => c.jackpot);
+      if (wins.length) {
+        setStatus(`JACKPOT. No. ${wins[0].serial} · ${fmtShares(wins[0].shares)} shares of ${CONFIG.assets[wins[0].asset].ticker}. Claim by ${fmtDate(wins[0].maturity)}.`, 'ok');
+        toast('JACKPOT · ' + fmtShares(wins[0].shares) + ' shares of ' + CONFIG.assets[wins[0].asset].ticker);
+      } else {
+        setStatus(`No jackpot. No. ${items[0].serial} is inscribed; the ticket is yours.`, 'ok');
+        toast('No jackpot · inscribed on Solana');
+      }
       renderRegister(mergeItems(state.chainItems, state.localItems));
       loadRegister(true);
+      refreshPool();
       refreshBalance();
       window.setTimeout(() => { const c = $('cert'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 300);
     } catch (err) {
-      let msg = (err && err.message) || 'Inscription failed.';
+      let msg = (err && err.message) || 'Ticket failed.';
       if (/user rejected|rejected the request|declined/i.test(msg)) msg = 'Signature declined. Nothing was sent.';
       else if (/insufficient|0x1/i.test(msg)) msg = 'Not enough SOL for the ticket plus network fees.';
       else if (/blockhash/i.test(msg)) msg = 'The blockhash expired before the wallet signed. Try again.';
@@ -550,8 +622,8 @@
 
   /* ---------- local storage + register ---------- */
 
-  const LOCAL_KEY = 'captable_local_v1';
-  const CACHE_KEY = 'captable_register_v1';
+  const LOCAL_KEY = 'captable_local_v2';
+  const CACHE_KEY = 'captable_register_v2';
 
   function loadLocal() {
     try {
@@ -582,8 +654,32 @@
     return null;
   }
 
+  function parseMemoData(data, tx, sig) {
+    if (!data) return null;
+    const base = {
+      serial: String(data.s || '').slice(0, 6).toUpperCase(),
+      holder: String(data.h || 'THE BEARER').slice(0, 24).toUpperCase(),
+      seed: String(data.s || '').toLowerCase(),
+      ts: Number(data.t) || tx.blockTime || 0,
+      maturity: Number(data.m) || ((Number(data.t) || tx.blockTime || 0) + CONFIG.claimDays * 86400),
+      sig,
+      blockTime: tx.blockTime || 0,
+      slot: tx.slot || 0,
+      genesis: !!data.g
+    };
+    if (data.p === 'capjack') {
+      if (!CONFIG.assets[data.a]) return null;
+      return { ...base, asset: data.a, shares: Number(data.w) || 0, jackpot: !!data.j, series: 'S02', legacy: false };
+    }
+    if (data.p === 'captable') {
+      if (!CONFIG.legacy[data.a]) return null;
+      return { ...base, asset: data.a, shares: 0, units: Number(data.u) || 0, jackpot: false, series: 'S01', legacy: true };
+    }
+    return null;
+  }
+
   async function fetchOnChainRegister() {
-    const sigs = await rpcFetch('getSignaturesForAddress', [CONFIG.treasury, { limit: 25, commitment: 'confirmed' }]);
+    const sigs = await rpcFetch('getSignaturesForAddress', [CONFIG.pool, { limit: 30, commitment: 'confirmed' }], true);
     if (!Array.isArray(sigs) || !sigs.length) return [];
     const results = new Array(sigs.length).fill(null);
     let cursor = 0;
@@ -595,7 +691,7 @@
           results[i] = await rpcFetch('getTransaction', [
             sigs[i].signature,
             { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }
-          ]);
+          ], true);
           if (results[i]) fetched++;
         } catch (_) {
           results[i] = null;
@@ -611,26 +707,11 @@
       const ixs = tx.transaction?.message?.instructions || [];
       for (const ix of ixs) {
         const memo = extractMemo(ix);
-        if (!memo || !memo.includes('"p":"captable"')) continue;
+        if (!memo || !memo.includes('"p":"')) continue;
         let data;
         try { data = JSON.parse(memo); } catch (_) { continue; }
-        if (!data || data.p !== 'captable' || !data.s || !data.a) continue;
-        const asset = CONFIG.assets[data.a] ? data.a : null;
-        if (!asset) continue;
-        const units = clamp(Number(data.u) || 0, 0, CONFIG.maxUnits);
-        out.push({
-          serial: String(data.s).slice(0, 6).toUpperCase(),
-          holder: String(data.h || 'THE BEARER').slice(0, 24).toUpperCase(),
-          asset,
-          units,
-          seed: String(data.s).toLowerCase(),
-          ts: Number(data.t) || tx.blockTime || 0,
-          maturity: Number(data.m) || ((Number(data.t) || tx.blockTime || 0) + CONFIG.maturityDays * 86400),
-          sig: sigs[i].signature,
-          blockTime: tx.blockTime || 0,
-          slot: tx.slot || 0,
-          genesis: !!data.g
-        });
+        const item = parseMemoData(data, tx, sigs[i].signature);
+        if (item) out.push(item);
       }
     }
     return out;
@@ -641,12 +722,18 @@
       const res = await fetch('genesis.json', { cache: 'no-store' });
       if (!res.ok) return [];
       const arr = await res.json();
-      return Array.isArray(arr) ? arr : [];
+      return (Array.isArray(arr) ? arr : []).map((x) => ({
+        ...x,
+        series: x.series || 'S01',
+        legacy: (x.series || 'S01') !== 'S02',
+        shares: Number(x.shares) || 0,
+        jackpot: !!x.jackpot
+      }));
     } catch (_) { return []; }
   }
 
   async function loadRegister(force = false) {
-    if (state.registerLoading) { if (!force) return; }
+    if (state.registerLoading && !force) return;
     state.registerLoading = true;
     try {
       const cached = (() => {
@@ -654,8 +741,6 @@
       })();
       if (!force && cached && cached.items && Date.now() - cached.ts < 45000) {
         state.chainItems = cached.items;
-        state.registerLoaded = true;
-        state.registerError = false;
         renderRegister(mergeItems(state.chainItems, state.localItems));
         $('registerStatus').textContent = `Live register · ${mergeItems(state.chainItems, state.localItems).length} inscription${mergeItems(state.chainItems, state.localItems).length === 1 ? '' : 's'} · cached ${Math.round((Date.now() - cached.ts) / 1000)}s ago`;
         return;
@@ -669,7 +754,6 @@
         state.registerError = true;
       }
       state.chainItems = items;
-      state.registerLoaded = true;
       if (!state.registerError) {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items })); } catch (_) {}
       }
@@ -691,13 +775,24 @@
       return;
     }
     body.innerHTML = items.map((it) => {
-      const a = CONFIG.assets[it.asset] || CONFIG.assets.GOOGL;
+      const legacy = !!it.legacy;
+      const a = legacy ? CONFIG.legacy[it.asset] : CONFIG.assets[it.asset];
+      if (!a) return '';
       const tx = it.sig ? `<a href="https://solscan.io/tx/${encodeURIComponent(it.sig)}" target="_blank" rel="noopener">${shortAddr(it.sig, 6, 6)} ↗</a>` : '—';
-      return `<tr>
+      const draw = legacy
+        ? `<b>${escapeHtml(a.ticker)}</b> · ${Number(it.units) || 0}u`
+        : `<b>${escapeHtml(a.ticker)}</b> · ${it.jackpot ? fmtShares(it.shares) + ' sh' : 'no jackpot'}`;
+      const result = legacy
+        ? 'SERIES 01'
+        : it.jackpot
+          ? '<span class="result-win">JACKPOT</span>'
+          : '<span class="result-lose">NO JACKPOT</span>';
+      const tag = it.genesis ? '<span class="genesis-tag">GENESIS</span>' : (legacy ? '<span class="genesis-tag">S01</span>' : '');
+      return `<tr class="${it.jackpot ? 'win-row' : ''}">
         <td class="no">#${escapeHtml(it.serial || '—')}</td>
-        <td class="holder">${escapeHtml(it.holder || 'THE BEARER')}${it.genesis ? '<span class="genesis-tag">GENESIS</span>' : ''}</td>
-        <td class="draw"><b>${escapeHtml(a.ticker)}</b> · ${Number(it.units) || 0}u</td>
-        <td class="matures">${fmtDate(it.maturity || it.ts)}</td>
+        <td class="holder">${escapeHtml(it.holder || 'THE BEARER')}${tag}</td>
+        <td class="draw">${draw}</td>
+        <td class="matures">${result}</td>
         <td class="tx">${tx}</td>
       </tr>`;
     }).join('');
@@ -709,31 +804,33 @@
     return {
       serial: 'SAMPLE',
       holder: holderName(),
-      asset: 'GOOGL',
-      units: 82,
+      asset: 'QQQX',
+      shares: 100,
+      jackpot: true,
       seed: 'a1b2c3d4e5f60718',
       ts: null,
       maturity: null,
-      stamp: 'SPECIMEN'
+      sample: true
     };
   }
 
   function renderCert(cert) {
     const c = cert || sampleCert();
-    const a = CONFIG.assets[c.asset] || CONFIG.assets.GOOGL;
+    const a = CONFIG.assets[c.asset] || CONFIG.assets.QQQX;
     const name = c.holder || 'THE BEARER';
     $('certNo').textContent = c.serial || 'SAMPLE';
     $('certName').textContent = name;
     const len = Array.from(name).length;
     $('certName').style.fontSize = len > 20 ? '6.2cqw' : len > 15 ? '7.2cqw' : '8.4cqw';
-    $('certUnits').textContent = String(c.units);
+    $('certUnits').textContent = cert ? fmtShares(c.shares) : '100';
     $('certAsset').textContent = a.full;
-    $('certSeed').textContent = c.seed && c.seed !== 'a1b2c3d4e5f60718' && cert ? c.seed.toUpperCase() : '—';
-    $('certDate').textContent = c.ts ? fmtDate(c.ts) : 'SERIES 01';
+    $('certSeed').textContent = cert && c.seed ? c.seed.toUpperCase() : '—';
+    $('certDate').textContent = c.ts ? fmtDate(c.ts) : 'SERIES 02';
     $('certMature').textContent = c.maturity ? fmtDate(c.maturity) : 'T + 90 DAYS';
     const stamp = $('certStamp');
-    stamp.textContent = cert ? 'SEALED' : 'SPECIMEN';
-    stamp.classList.toggle('sealed', !!cert);
+    stamp.textContent = cert ? (c.jackpot ? 'JACKPOT' : 'NO PRIZE') : 'SPECIMEN';
+    stamp.classList.toggle('sealed', !!(cert && c.jackpot));
+    stamp.classList.toggle('lost', !!(cert && !c.jackpot));
     renderSealGlyph(c.seed || 'a1b2c3d4e5f60718');
   }
 
@@ -758,20 +855,6 @@
     html += `<polygon points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="0.9" />`;
     html += '<circle cx="60" cy="60" r="2.1" fill="currentColor" />';
     g.innerHTML = html;
-  }
-
-  /* ---------- price ---------- */
-
-  async function fetchSolPrice() {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd', { signal: ctrl.signal });
-      clearTimeout(timer);
-      const data = await res.json();
-      const price = Number(data?.solana?.usd);
-      if (price > 0) { state.solUsd = price; updateUI(); }
-    } catch (_) { /* fallback mark */ }
   }
 
   /* ---------- UI ---------- */
@@ -800,17 +883,16 @@
         mintBtn.textContent = 'Sealing…';
         mintBtn.disabled = true;
       } else if (!state.connected) {
-        mintBtn.textContent = 'Connect wallet to inscribe';
+        mintBtn.textContent = 'Connect wallet to buy a ticket';
         mintBtn.disabled = false;
       } else if (state.balance != null && state.balance * 1e9 < totalLamports() + 100000) {
         mintBtn.textContent = 'Insufficient SOL';
         mintBtn.disabled = true;
       } else {
-        mintBtn.textContent = `Inscribe ${state.qty} · ${solStr(CONFIG.ticketSol * state.qty)}`;
+        mintBtn.textContent = `Buy ${state.qty} ticket${state.qty > 1 ? 's' : ''} · ${solStr(CONFIG.ticketSol * state.qty)}`;
         mintBtn.disabled = false;
       }
     }
-
     if (!state.lastCert) renderCert(null);
   }
 
@@ -831,7 +913,7 @@
     });
     $('copyWalletBtn')?.addEventListener('click', () => copyText(state.wallet || ''));
     $('disconnectBtn')?.addEventListener('click', disconnectWallet);
-    $('copyContractBtn')?.addEventListener('click', () => copyText(CONFIG.treasury));
+    $('copyContractBtn')?.addEventListener('click', () => copyText(CONFIG.pool));
     $('mintBtn')?.addEventListener('click', () => {
       if (!state.connected) { openConnect(); return; }
       mint();
@@ -855,7 +937,8 @@
       try {
         const d = drawFromSeed(seed);
         const a = CONFIG.assets[d.asset];
-        out.innerHTML = `<strong>${escapeHtml(a.ticker)}</strong> · ${d.units} share units · ${escapeHtml(a.full)}`;
+        const prize = d.jackpot ? 'JACKPOT' : 'NO JACKPOT';
+        out.innerHTML = `<strong>${prize}</strong> · <strong>${escapeHtml(a.ticker)}</strong> · ${d.jackpot ? 'prize is pool-backed at mint' : 'non-winning inscription'}`;
       } catch (err) {
         out.textContent = 'Could not compute: ' + (err.message || 'invalid seed');
       }
@@ -893,16 +976,16 @@
     updateUI();
     if (state.localItems.length) renderRegister(mergeItems([], state.localItems));
     loadRegister(false);
-    fetchSolPrice();
+    refreshMarket();
     window.setTimeout(tryAutoConnect, 300);
   }
 
-  // Expose a small, read-only surface for debugging and verification.
   window.CapTable = {
     CONFIG,
     drawFromSeed,
     sha256Hex,
-    holderName,
+    currentMaxShares,
+    renderCert,
     getState: () => ({ ...state })
   };
 

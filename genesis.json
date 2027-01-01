@@ -11,5 +11,21 @@
     "blockTime": 1798792645,
     "slot": 0,
     "genesis": true
+  },
+  {
+    "serial": "0C2F2B",
+    "holder": "THE DESK",
+    "asset": "QQQX",
+    "shares": 0,
+    "jackpot": false,
+    "seed": "0c2f2bed09a7d74d",
+    "ts": 1798794568,
+    "maturity": 1806570568,
+    "sig": "4HrQafJtvevofEcLmqbxZMfBKXT34B6i4p1Z6LckCoKJFKhbMszVwCNGsY2ohfNFYLN6tFN1r8qr6jtRuyVuFwa6",
+    "blockTime": 1798794569,
+    "slot": 0,
+    "genesis": false,
+    "series": "S02",
+    "legacy": false
   }
 ]

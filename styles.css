@@ -1086,3 +1086,58 @@ h2 em { font-style: italic; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Series 02: jackpot additions ---------- */
+
+.assets-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.split { padding: 4px 2px 0; }
+.split-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+.split-bar { display: flex; height: 74px; border: 1px solid var(--line-strong); overflow: hidden; }
+.split-pool { background: var(--accent); color: var(--cream); display: flex; flex-direction: column; justify-content: center; padding: 0 14px; }
+.split-house { background: var(--ink); color: var(--cream); display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
+.split-bar b { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1; }
+.split-bar span { margin-top: 3px; font-family: var(--mono); font-size: 7.5px; letter-spacing: 0.12em; opacity: 0.9; }
+.split-scale { display: flex; justify-content: space-between; margin-top: 7px; font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+.odds-hero { margin: 32px 0 12px; }
+.odds-hero-num { font-family: var(--serif); font-size: clamp(56px, 7vw, 88px); line-height: 0.9; letter-spacing: -0.02em; color: var(--ink); }
+.odds-hero-label { margin-top: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase; }
+
+.pool-live {
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr 0.9fr;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid rgba(249, 244, 232, 0.18);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 2px;
+}
+.pool-stat { min-width: 0; }
+.pool-stat > span { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: 0.15em; color: rgba(249, 244, 232, 0.5); text-transform: uppercase; margin-bottom: 8px; }
+.pool-stat > strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1; color: var(--cream); }
+.pool-stat > em { display: block; margin-top: 5px; font-family: var(--mono); font-size: 9px; font-style: normal; color: rgba(249, 244, 232, 0.55); }
+.pool-coverage { display: flex; flex-wrap: wrap; gap: 7px 16px; font-family: var(--mono); font-size: 10px; color: rgba(249, 244, 232, 0.7); }
+.pool-coverage b { font-weight: 500; color: var(--cream); }
+.pool-addr { font-family: var(--mono); font-size: 9px; line-height: 1.5; color: rgba(249, 244, 232, 0.7); word-break: break-all; }
+.mono { font-family: var(--mono); font-size: 0.92em; color: rgba(249, 244, 232, 0.86); }
+
+.result-win { display: inline-block; padding: 2px 7px; background: rgba(30, 76, 57, 0.12); border: 1px solid rgba(30, 76, 57, 0.45); color: var(--green); font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; }
+.result-lose { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; color: var(--muted); }
+.register-table tr.win-row td { background: rgba(30, 76, 57, 0.05); }
+.cert-stamp.lost { color: rgba(111, 101, 85, 0.8); border-color: rgba(111, 101, 85, 0.55); }
+
+@media (max-width: 1080px) {
+  .assets-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pool-live { grid-template-columns: 1fr 1fr; }
+  .pool-live .pool-stat.wide { grid-column: 1 / -1; }
+}
+@media (max-width: 840px) {
+  .assets-grid.four { grid-template-columns: 1fr; }
+  .draw-side { grid-template-columns: 1fr; }
+  .pool-live { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .pool-live { grid-template-columns: 1fr; }
+  .split-bar { height: 64px; }
+}
