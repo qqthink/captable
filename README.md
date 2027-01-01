@@ -58,8 +58,8 @@ Series 02 memo example:
 
 ## Live state (as of this build)
 
-- **Pool:** `GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp` — seeded with the desk's balance, about **7.40 SOL** after the test ticket.
-- **House fee:** `4mNEoWmVAYtfQFkMt34hyrMQVP3JBVTxszbhopLNfsxi` — **0.05 SOL** from the test ticket. Key at `p228_lastprompt/wallet/house-keypair.json`.
+- **Pool / last wallet:** `GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp` — **7.446133386 SOL** after sweeping the house fee back.
+- **House fee:** `4mNEoWmVAYtfQFkMt34hyrMQVP3JBVTxszbhopLNfsxi` — **0 SOL** after sweeping the test-ticket fee back to the main wallet. Key at `p228_lastprompt/wallet/house-keypair.json` (empty). Sweep tx: `yTrd7pjTua3MRzPu5EYP8XFSEFFzQMXnwaFv7XtnvKcqHy5FHEDHk2JLD2LpsWVqz15Tr6WrpHRHTjHogdC7bsB`.
 - **Series 02 test ticket:** `4HrQafJtvevofEcLmqbxZMfBKXT34B6i4p1Z6LckCoKJFKhbMszVwCNGsY2ohfNFYLN6tFN1r8qr6jtRuyVuFwa6` — holder THE DESK, QQQX, no jackpot.
 - **Series 01 legacy:** genesis `4xAUQoeKPd8apgxwr78aybHwSupF62e8P9xj1K18ynBhDWXvPAZfCHGsRcVAyA3C7Q5CWkzTdeGpPYbhh7DXWi4r` (THE DESK, CLAUDE, 74 units); test buyer `5wgqFajHC7BAfgpFzcz9oXC9VCLkv3d4tWm4XEtcCF5c9vGm9Eru5fTzTftRbLYT3wtDgVfArd12AXuzY7ZZYL7Z` (PATRON ZERO, GOOGL, 71 units). These are historical; the current mechanic is the Series 02 jackpot.
 
