@@ -58,7 +58,9 @@ Series 02 memo example:
 
 ## Live state (as of this build)
 
-- **Pool / last wallet:** `GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp` — **7.446133386 SOL** after sweeping the house fee back.
+- **Funds returned to the owner wallet:** `5AzexsqeEbAprZik755S9f9X17x9jRSWeU7iiZwgpZxn` — **7.446128386 SOL** after sweeping the old pool and house fee. Old pool `GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp` and house wallet are now **0 SOL**.
+- **Sweep tx:** `46f5BnUPAxDA2fvziiZA6aHCnzSdrkSF8n9VNAcDsBsAFEeBipFQCYmVfUMn6u4XchYsYJEy3Dp4bWybLdoest3A`.
+- **Important:** the deployed site still points at the old pool (`GuAd...`) and house (`4mNE...`) addresses. Do not sell tickets until those config addresses are repointed or the site is paused.
 - **House fee:** `4mNEoWmVAYtfQFkMt34hyrMQVP3JBVTxszbhopLNfsxi` — **0 SOL** after sweeping the test-ticket fee back to the main wallet. Key at `p228_lastprompt/wallet/house-keypair.json` (empty). Sweep tx: `yTrd7pjTua3MRzPu5EYP8XFSEFFzQMXnwaFv7XtnvKcqHy5FHEDHk2JLD2LpsWVqz15Tr6WrpHRHTjHogdC7bsB`.
 - **Series 02 test ticket:** `4HrQafJtvevofEcLmqbxZMfBKXT34B6i4p1Z6LckCoKJFKhbMszVwCNGsY2ohfNFYLN6tFN1r8qr6jtRuyVuFwa6` — holder THE DESK, QQQX, no jackpot.
 - **Series 01 legacy:** genesis `4xAUQoeKPd8apgxwr78aybHwSupF62e8P9xj1K18ynBhDWXvPAZfCHGsRcVAyA3C7Q5CWkzTdeGpPYbhh7DXWi4r` (THE DESK, CLAUDE, 74 units); test buyer `5wgqFajHC7BAfgpFzcz9oXC9VCLkv3d4tWm4XEtcCF5c9vGm9Eru5fTzTftRbLYT3wtDgVfArd12AXuzY7ZZYL7Z` (PATRON ZERO, GOOGL, 71 units). These are historical; the current mechanic is the Series 02 jackpot.
