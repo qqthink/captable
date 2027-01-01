@@ -1,5 +1,8 @@
 # CAP TABLE — Series 01
 
+**Live:** https://qqthink.github.io/captable/  
+**Repo:** https://github.com/qqthink/captable
+
 **Put your name on the AI cap table.** A fully static, all-English, wallet-connected AI-equity inscription site on Solana. No account, no email, no password, no server, no custody.
 
 ## What it does
@@ -64,8 +67,8 @@ Edit `CONFIG` at the top of `site/app.js`:
 
 ## First live inscriptions
 
-- Genesis (desk): `4xAUQoeKPd8apgxwr78aybHwSupF62e8P9xj1K18ynBhDWXvPAZfCHGsRcVAyA3C7Q5CWkzTdeGpPYbhh7DXWi4r` — CLAUDE, 74 units, holder THE DESK.
-- First public test (buyer `EfET…p4Lt`): `5wgqFa…ZZYL7Z` — GOOGL, 71 units, holder PATRON ZERO.
+- Genesis (desk): `4xAUQoeKPd8apgxwr78aybHwSupF62e8P9xj1K18ynBhDWXvPAZfCHGsRcVAyA3C7Q5CWkzTdeGpPYbhh7DXWi4r` — CLAUDE, 74 units, holder THE DESK. https://solscan.io/tx/4xAUQoeKPd8apgxwr78aybHwSupF62e8P9xj1K18ynBhDWXvPAZfCHGsRcVAyA3C7Q5CWkzTdeGpPYbhh7DXWi4r
+- First public test (buyer `EfET…p4Lt`): `5wgqFajHC7BAfgpFzcz9oXC9VCLkv3d4tWm4XEtcCF5c9vGm9Eru5fTzTftRbLYT3wtDgVfArd12AXuzY7ZZYL7Z` — GOOGL, 71 units, holder PATRON ZERO. https://solscan.io/tx/5wgqFajHC7BAfgpFzcz9oXC9VCLkv3d4tWm4XEtcCF5c9vGm9Eru5fTzTftRbLYT3wtDgVfArd12AXuzY7ZZYL7Z
 
 ## Important boundaries and risks
 

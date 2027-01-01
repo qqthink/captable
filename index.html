@@ -328,6 +328,7 @@
         <div class="hedge-notes">
           <p>You do not write the call. You do not need a margin account. You are buying a claim on the block, not a yield promise.</p>
           <p>At T+90 the desk settles your drawn units in shares or cash at the Series 01 reference mark. Share settlement runs through the desk's brokerage partner; eligibility and KYC may apply.</p>
+          <p>In this prototype the stock purchase and call leg are modelled, not executed. The on-chain artifact is the inscription and the claim; the securities leg is an off-chain operation.</p>
         </div>
       </div>
     </section>
@@ -376,6 +377,10 @@
         <details>
           <summary>What do I receive at maturity?</summary>
           <p>A bearer claim on the drawn share units — 60 to 100, mean 80 — redeemable at T+90 in shares or cash at the Series 01 reference mark. Share redemption is arranged by the desk through a brokerage partner; eligibility and KYC may apply. This is a prototype, not a promise of settlement.</p>
+        </details>
+        <details>
+          <summary>Does the desk actually buy the stock?</summary>
+          <p>Not in this prototype. The site writes the inscription, collects the ticket, and records the claim; the stock purchase and the 90-day covered call are off-chain desk operations that need a brokerage and a legal wrapper. The certificate is a bearer claim on the desk, not a brokerage statement and not a share certificate.</p>
         </details>
         <details>
           <summary>How is the draw chosen?</summary>
