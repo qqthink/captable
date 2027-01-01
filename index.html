@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAP TABLE — AI Equity Inscriptions</title>
+  <meta name="description" content="CAP TABLE is an on-chain archive of AI-equity inscriptions. Connect a wallet, pay 0.25 SOL, draw 60–100 share units of Google, SpaceX, or Claude, and redeem in 90 days." />
+  <meta property="og:title" content="CAP TABLE — Put your name on the AI cap table." />
+  <meta property="og:description" content="Inscribe a claim on the companies building the machine. No account. Just a wallet." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://qqthink.github.io/captable/og.png" />
+  <meta property="og:url" content="https://qqthink.github.io/captable/" />
+  <meta property="og:site_name" content="CAP TABLE" />
+  <meta name="twitter:image" content="https://qqthink.github.io/captable/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://qqthink.github.io/captable/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="CAP TABLE home">
+        <span class="brand-mark" aria-hidden="true">CT</span>
+        <span class="brand-text">
+          <span class="brand-name">CAP TABLE</span>
+          <span class="brand-series">SERIES 01</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#three">The Three</a>
+        <a href="#draw">The Draw</a>
+        <a href="#hedge">The Hedge</a>
+        <a href="#register">Register</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="wallet-area">
+        <button class="btn wallet-btn" id="walletBtn" type="button">Connect wallet</button>
+        <div class="wallet-menu" id="walletMenu" hidden>
+          <div class="wallet-menu-addr" id="walletMenuAddr">—</div>
+          <div class="wallet-menu-bal" id="walletMenuBal">Balance: —</div>
+          <button class="menu-item" id="copyWalletBtn" type="button">Copy address</button>
+          <button class="menu-item" id="disconnectBtn" type="button">Disconnect</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span>SERIES 01 · AI EQUITY INSCRIPTIONS · SOLANA</div>
+        <h1>Put your name<br />on the <em>AI cap table.</em></h1>
+        <p class="lede">One inscription, written to Solana. Pay 0.25 SOL, draw 60–100 share units of Google, SpaceX, or Claude, and redeem in 90 days. The desk buys your block at the mark and writes the call that carries it.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#desk">Inscribe now</a>
+          <a class="btn btn-ghost" href="#draw">Read the draw</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Ticket</dt><dd>0.25 SOL</dd></div>
+          <div><dt>Draw</dt><dd>60–100 units</dd></div>
+          <div><dt>Mean</dt><dd>80 units</dd></div>
+          <div><dt>Maturity</dt><dd>90 days</dd></div>
+        </dl>
+        <p class="hero-note">No account. No email. No password. Connect a wallet and sign.</p>
+      </div>
+
+      <div class="hero-desk" id="desk">
+        <div class="desk">
+          <div class="desk-head">
+            <span class="desk-title">THE DESK</span>
+            <span class="desk-live"><i></i> SERIES 01 OPEN</span>
+          </div>
+
+          <div class="cert" id="cert" aria-label="Inscription certificate">
+            <div class="cert-watermark" aria-hidden="true">CT</div>
+            <div class="cert-inner">
+              <div class="cert-head">
+                <span class="cert-brand">CAP TABLE</span>
+                <span class="cert-no">NO. <b id="certNo">SAMPLE</b></span>
+              </div>
+              <div class="cert-kicker">AI EQUITY INSCRIPTION · SERIES 01</div>
+              <div class="cert-this">THIS CERTIFIES THAT</div>
+              <div class="cert-name" id="certName">THE BEARER</div>
+              <div class="cert-this">IS THE REGISTERED HOLDER OF</div>
+              <div class="cert-units"><span id="certUnits">82</span><small>SHARE UNITS</small></div>
+              <div class="cert-asset" id="certAsset">ALPHABET INC. · GOOGL</div>
+              <div class="cert-foot">
+                <div><span>SEED</span><b id="certSeed">—</b></div>
+                <div><span>INSCRIBED</span><b id="certDate">SERIES 01</b></div>
+                <div><span>MATURES</span><b id="certMature">T + 90 DAYS</b></div>
+              </div>
+              <div class="cert-stamp" id="certStamp">SPECIMEN</div>
+              <svg class="cert-seal" viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <path id="sealPath" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
+                </defs>
+                <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="1.5 2.5" />
+                <text class="seal-ring" fill="currentColor">
+                  <textPath href="#sealPath" startOffset="0%">CAP TABLE · SERIES 01 · AI EQUITY · CAP TABLE · SERIES 01 · AI EQUITY ·</textPath>
+                </text>
+                <g id="sealGlyph"></g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="ticket">
+            <div class="ticket-row">
+              <label for="holderInput">NAME TO INSCRIBE</label>
+              <input id="holderInput" type="text" maxlength="24" placeholder="THE BEARER" autocomplete="off" spellcheck="false" />
+              <p class="ticket-hint">Public forever. Up to 24 characters.</p>
+            </div>
+            <div class="ticket-row ticket-qty">
+              <div>
+                <label>INSCRIPTIONS</label>
+                <div class="qty">
+                  <button id="qtyMinus" type="button" aria-label="One fewer inscription">−</button>
+                  <span id="qtyVal">1</span>
+                  <button id="qtyPlus" type="button" aria-label="One more inscription">+</button>
+                </div>
+              </div>
+              <div class="ticket-price">
+                <span class="price-label">TOTAL</span>
+                <strong id="ticketTotal">0.25 SOL</strong>
+                <span class="price-sub" id="ticketUsd">≈ $15.00 at SOL $60</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-wide" id="mintBtn" type="button">Connect wallet to inscribe</button>
+            <p class="status" id="status" role="status" aria-live="polite">No account. No email. Connect a Solana wallet and sign.</p>
+            <div class="ticket-meta">
+              <span>Network: Solana</span>
+              <span>Memo inscription</span>
+              <span>Max 3 per tx</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>UP TO 100 SHARE UNITS</span><span class="tick-dot">✦</span>
+        <span>MEAN DRAW 80</span><span class="tick-dot">✦</span>
+        <span>0.25 SOL PER INSCRIPTION</span><span class="tick-dot">✦</span>
+        <span>COVERED-CALL DESK</span><span class="tick-dot">✦</span>
+        <span>NO ACCOUNT · JUST A WALLET</span><span class="tick-dot">✦</span>
+        <span>90-DAY MATURITY</span><span class="tick-dot">✦</span>
+        <span>UP TO 100 SHARE UNITS</span><span class="tick-dot">✦</span>
+        <span>MEAN DRAW 80</span><span class="tick-dot">✦</span>
+        <span>0.25 SOL PER INSCRIPTION</span><span class="tick-dot">✦</span>
+        <span>COVERED-CALL DESK</span><span class="tick-dot">✦</span>
+        <span>NO ACCOUNT · JUST A WALLET</span><span class="tick-dot">✦</span>
+        <span>90-DAY MATURITY</span><span class="tick-dot">✦</span>
+      </div>
+    </div>
+
+    <section class="section wrap" id="three">
+      <div class="section-head">
+        <div class="section-index">01 / THE THREE</div>
+        <h2>Three companies.<br /><em>One machine.</em></h2>
+        <p class="section-lede">The draw lands on one of three AI balance sheets: the cloud, the launch, the model. You pick none of them. The seed does.</p>
+      </div>
+      <div class="assets-grid">
+        <article class="asset-card">
+          <div class="asset-top">
+            <div class="asset-mono" aria-hidden="true">G</div>
+            <div class="asset-id"><h3>Google</h3><span class="asset-ticker">GOOGL · ALPHABET INC.</span></div>
+          </div>
+          <p class="asset-blurb">Search, cloud, and the compute layer underneath the models. The balance sheet of the AI boom.</p>
+          <div class="asset-stats">
+            <div><span>REFERENCE MARK</span><b>$260.00</b></div>
+            <div><span>DRAW WEIGHT</span><b>35%</b></div>
+            <div><span>MAX DRAW</span><b>100 units</b></div>
+          </div>
+          <div class="weight-bar"><i style="width:35%"></i></div>
+        </article>
+        <article class="asset-card">
+          <div class="asset-top">
+            <div class="asset-mono" aria-hidden="true">S</div>
+            <div class="asset-id"><h3>SpaceX</h3><span class="asset-ticker">SPCX · PRE-IPO</span></div>
+          </div>
+          <p class="asset-blurb">Launch, Starlink, and the orbital layer of the machine economy. The private name in the draw.</p>
+          <div class="asset-stats">
+            <div><span>REFERENCE MARK</span><b>$180.00</b></div>
+            <div><span>DRAW WEIGHT</span><b>35%</b></div>
+            <div><span>MAX DRAW</span><b>100 units</b></div>
+          </div>
+          <div class="weight-bar"><i style="width:35%"></i></div>
+        </article>
+        <article class="asset-card">
+          <div class="asset-top">
+            <div class="asset-mono" aria-hidden="true">C</div>
+            <div class="asset-id"><h3>Claude</h3><span class="asset-ticker">CLAUDE · ANTHROPIC</span></div>
+          </div>
+          <p class="asset-blurb">The model itself. The one that reads the prompt, answers the question, and changes what the other two are worth.</p>
+          <div class="asset-stats">
+            <div><span>REFERENCE MARK</span><b>$90.00</b></div>
+            <div><span>DRAW WEIGHT</span><b>30%</b></div>
+            <div><span>MAX DRAW</span><b>100 units</b></div>
+          </div>
+          <div class="weight-bar"><i style="width:30%"></i></div>
+        </article>
+      </div>
+      <p class="fine">Reference marks are the desk's Series 01 marks, not live quotes. 1 share unit = 1/1,000 of a whole share. A max draw of 100 units is 0.10 of a whole share.</p>
+    </section>
+
+    <section class="section wrap" id="draw">
+      <div class="section-head">
+        <div class="section-index">02 / THE DRAW</div>
+        <h2>A lottery<br /><em>with a ledger.</em></h2>
+        <p class="section-lede">The marquee says up to 100. The mean is 80. That 20-unit spread is the collateral that makes the covered call covered, not a hidden fee.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step">
+          <div class="step-no">01</div>
+          <h3>Connect.</h3>
+          <p>Phantom, Solflare, or Backpack. No signup, no email, no password. Your signature is the login.</p>
+        </article>
+        <article class="step">
+          <div class="step-no">02</div>
+          <h3>Write your name.</h3>
+          <p>The name on the certificate is encoded in the memo. Choose it carefully: the ledger does not edit.</p>
+        </article>
+        <article class="step">
+          <div class="step-no">03</div>
+          <h3>Sign the draw.</h3>
+          <p>One transaction: 0.25 SOL to the desk, a memo on Solana, and a seed that decides your equity and your units.</p>
+        </article>
+      </div>
+
+      <div class="draw-board">
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <span class="chart-title">SHARE UNITS PER INSCRIPTION</span>
+            <span class="chart-note">triangular draw</span>
+          </div>
+          <svg class="chart" viewBox="0 0 640 220" role="img" aria-label="Triangular distribution of share units from 60 to 100 with mean 80">
+            <defs>
+              <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c03b23" stop-opacity="0.26" />
+                <stop offset="100%" stop-color="#c03b23" stop-opacity="0.03" />
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(21,19,15,.12)" stroke-width="1">
+              <line x1="40" y1="30" x2="620" y2="30" />
+              <line x1="40" y1="80" x2="620" y2="80" />
+              <line x1="40" y1="130" x2="620" y2="130" />
+              <line x1="40" y1="180" x2="620" y2="180" />
+            </g>
+            <path d="M40,180 L330,30 L620,180 Z" fill="url(#chartFill)" />
+            <path d="M40,180 L330,30 L620,180" fill="none" stroke="#c03b23" stroke-width="1.8" />
+            <line x1="330" y1="22" x2="330" y2="180" stroke="#15130f" stroke-width="1" stroke-dasharray="4 5" />
+            <g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#6f6555" letter-spacing="1">
+              <text x="40" y="204">60</text>
+              <text x="330" y="204" text-anchor="middle">80</text>
+              <text x="620" y="204" text-anchor="end">100</text>
+              <text x="40" y="20">PROBABILITY</text>
+              <text x="330" y="235" text-anchor="middle" fill="#15130f">MEAN · MODE · 80</text>
+            </g>
+            <text x="620" y="20" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" fill="#6f6555" letter-spacing="1">MIN 60 / MAX 100</text>
+          </svg>
+        </div>
+        <div class="draw-side">
+          <div class="odds">
+            <div class="odds-title">ASSET ODDS</div>
+            <div class="odds-row"><span>GOOGL</span><i><b style="width:35%"></b></i><em>35%</em></div>
+            <div class="odds-row"><span>SPCX</span><i><b style="width:35%"></b></i><em>35%</em></div>
+            <div class="odds-row"><span>CLAUDE</span><i><b style="width:30%"></b></i><em>30%</em></div>
+          </div>
+          <div class="odds">
+            <div class="odds-title">HOW THE SEED WORKS</div>
+            <p class="small">seed = SHA-256(blockhash · wallet · index), first 16 hex. Bytes pick the equity bucket and a triangular draw between 60 and 100. The seed is written into the memo; anyone can recompute it.</p>
+            <p class="small dim">v1 is blockhash-seeded. The blockhash is known at signing, so a patient signer can wait for a favorable block. Series 02 moves to a VRF.</p>
+          </div>
+          <div class="verify">
+            <label for="verifySeed">CHECK A DRAW</label>
+            <div class="verify-row">
+              <input id="verifySeed" type="text" maxlength="16" placeholder="16-char seed from a memo" autocomplete="off" spellcheck="false" />
+              <button class="btn btn-small" id="verifyBtn" type="button">Compute</button>
+            </div>
+            <div class="verify-out" id="verifyOut">Paste the “s” field from any inscription memo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hedge" id="hedge">
+      <div class="wrap">
+        <div class="section-head on-dark">
+          <div class="section-index">03 / THE HEDGE</div>
+          <h2>The 20%<br /><em>is the hedge.</em></h2>
+          <p class="section-lede">An inscription is a claim on a 100-unit block, written down to the size of the draw. At the instant you sign, the desk buys the full block at the reference mark. Against that block it writes a 90-day covered call. The premium is the desk's carry; the block is the collateral.</p>
+        </div>
+        <div class="hedge-diagram">
+          <div class="hedge-box block">
+            <div class="box-kicker">AT INSCRIPTION</div>
+            <div class="box-big">100</div>
+            <div class="box-label">UNITS BOUGHT AT THE MARK</div>
+            <p class="box-note">The full block. One name, one balance sheet.</p>
+          </div>
+          <div class="hedge-arrow" aria-hidden="true">→</div>
+          <div class="hedge-col">
+            <div class="hedge-box">
+              <div class="box-kicker">DRAWN BY YOU</div>
+              <div class="box-big accent">60–100</div>
+              <div class="box-label">UNITS TO THE HOLDER</div>
+              <p class="box-note">Redeemable in shares or cash at T+90.</p>
+            </div>
+            <div class="hedge-box">
+              <div class="box-kicker">RETAINED ON AVERAGE</div>
+              <div class="box-big">20</div>
+              <div class="box-label">UNITS AS CALL COLLATERAL</div>
+              <p class="box-note">The block that makes the call covered.</p>
+            </div>
+          </div>
+          <div class="hedge-arrow" aria-hidden="true">→</div>
+          <div class="hedge-box">
+            <div class="box-kicker">DESK CARRY</div>
+            <div class="box-big">CALL</div>
+            <div class="box-label">90-DAY COVERED CALL PREMIUM</div>
+            <p class="box-note">The fee for carrying the block. Not paid by you.</p>
+          </div>
+        </div>
+        <div class="hedge-notes">
+          <p>You do not write the call. You do not need a margin account. You are buying a claim on the block, not a yield promise.</p>
+          <p>At T+90 the desk settles your drawn units in shares or cash at the Series 01 reference mark. Share settlement runs through the desk's brokerage partner; eligibility and KYC may apply.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="register">
+      <div class="section-head">
+        <div class="section-index">04 / THE REGISTER</div>
+        <h2>The ledger of<br /><em>the machine age.</em></h2>
+        <p class="section-lede">Every inscription is a memo on Solana. This register is read live from the treasury. No account required to look.</p>
+      </div>
+      <div class="register-head">
+        <div class="register-status" id="registerStatus">Reading the chain…</div>
+        <div class="register-actions">
+          <button class="btn btn-small" id="refreshRegister" type="button">Refresh</button>
+          <a class="text-link" id="solscanLink" href="https://solscan.io/account/GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp" target="_blank" rel="noopener">Open on Solscan ↗</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="register-table">
+          <thead>
+            <tr><th>No.</th><th>Holder</th><th>Draw</th><th>Matures</th><th>Inscription</th></tr>
+          </thead>
+          <tbody id="registerBody">
+            <tr class="empty-row"><td colspan="5">The register is open. No inscriptions yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">The register reads the treasury's recent transaction history and filters for CAP TABLE memos. Everything is public on Solana. If a row is missing, the chain still has it.</p>
+    </section>
+
+    <section class="section wrap" id="faq">
+      <div class="section-head">
+        <div class="section-index">05 / QUESTIONS</div>
+        <h2>Plain answers.</h2>
+        <p class="section-lede">No signup. No custody of your SOL. No promises about the price of the shares.</p>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>Do I need to register?</summary>
+          <p>No. There is no account, no email, and no password. Connect a Solana wallet, sign the transaction, and the inscription is yours. Your wallet is the login.</p>
+        </details>
+        <details>
+          <summary>What exactly is inscribed on-chain?</summary>
+          <p>One compact JSON memo per inscription, written through the SPL Memo program. It records your holder name, the drawn equity, the units, the seed, the timestamp, and the maturity date. The certificate is the human-readable copy; the memo is the receipt.</p>
+        </details>
+        <details>
+          <summary>What do I receive at maturity?</summary>
+          <p>A bearer claim on the drawn share units — 60 to 100, mean 80 — redeemable at T+90 in shares or cash at the Series 01 reference mark. Share redemption is arranged by the desk through a brokerage partner; eligibility and KYC may apply. This is a prototype, not a promise of settlement.</p>
+        </details>
+        <details>
+          <summary>How is the draw chosen?</summary>
+          <p>At signing, the site hashes the latest blockhash, your wallet address, and the inscription index. The first bytes choose the equity bucket; the next bytes produce a triangular draw from 60 to 100 with mode and mean 80. The seed is in the memo, and the “Check a draw” tool recomputes the result. The desk does not pick your outcome.</p>
+        </details>
+        <details>
+          <summary>What does the 20% mean?</summary>
+          <p>The headline is up to 100 units. The mean is 80. The 20-unit spread is kept by the desk as collateral for the covered call, not charged as a separate fee. At Series 01 marks, a 0.25 SOL ticket is roughly the value of the mean draw.</p>
+        </details>
+        <details>
+          <summary>Can I lose money?</summary>
+          <p>Yes. The value of the units follows the reference price. If the equity falls, the claim falls. The 20% spread is not downside protection. Crypto and equities are volatile; only spend what you can lose.</p>
+        </details>
+        <details>
+          <summary>Is this a security?</summary>
+          <p>This is a prototype and an art-finance experiment. Nothing here is an offer to sell securities, an investment recommendation, or a guarantee of returns. Stock-linked redemption is regulated in many places; the desk's terms and local law govern. Do your own research.</p>
+        </details>
+        <details>
+          <summary>Which wallets work?</summary>
+          <p>Phantom, Solflare, and Backpack. The site connects directly to your browser wallet; it never asks for a seed phrase or private key. If you do not have a wallet, install one from the link in the connect dialog.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-big">The machine has a cap table.<br /><em>Sign it.</em></div>
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">CAP TABLE <span>SERIES 01</span></div>
+          <p class="footer-note">AI equity inscriptions on Solana. No account. No email. No password. Just a wallet and a signature.</p>
+        </div>
+        <div>
+          <div class="footer-label">THE PROJECT</div>
+          <a href="#three">The Three</a>
+          <a href="#draw">The Draw</a>
+          <a href="#hedge">The Hedge</a>
+          <a href="#register">Register</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div>
+          <div class="footer-label">THE DESK</div>
+          <div class="addr" id="footerAddr">GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp</div>
+          <button class="btn btn-small btn-outline" id="copyContractBtn" type="button">Copy treasury address</button>
+          <a class="footer-link" href="https://solscan.io/account/GuAd2GefmvUjSQfPMkhDkKaH6fbamFYFHUS85LzhgNhp" target="_blank" rel="noopener">View treasury on Solscan ↗</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>PROTOTYPE · SERIES 01 · NOT AUDITED · NOT AN OFFER OF SECURITIES · NOT INVESTMENT ADVICE. Crypto assets and equities can lose value. Reference marks are desk marks, not live quotes. Redemption in shares is provided by the desk and may require KYC and eligibility. You are responsible for compliance with your local law.</p>
+        <p>© 2027 CAP TABLE. Built on Solana.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="walletModal" hidden>
+    <div class="modal-backdrop" data-close="walletModal"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle">
+      <button class="modal-close" type="button" data-close="walletModal" aria-label="Close">×</button>
+      <div class="modal-kicker">CONNECT</div>
+      <h3 id="walletModalTitle">Choose a wallet</h3>
+      <p class="modal-sub" id="walletModalSub">No account, no email. The wallet signs; the chain keeps the receipt.</p>
+      <div class="wallet-list" id="walletList"></div>
+      <div class="modal-foot">
+        <span>Don't have one?</span>
+        <a href="https://phantom.app/" target="_blank" rel="noopener">Install Phantom ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/shims.iife.min.js"></script>
+  <script src="vendor/web3.iife.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

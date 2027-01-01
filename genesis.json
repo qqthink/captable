@@ -1,0 +1,15 @@
+[
+  {
+    "serial": "87AE3C",
+    "holder": "THE DESK",
+    "asset": "CLAUDE",
+    "units": 74,
+    "seed": "87ae3cc5311c2918",
+    "ts": 1798792645,
+    "maturity": 1806568645,
+    "sig": "4xAUQoeKPd8apgxwr78aybHwSupF62e8P9xj1K18ynBhDWXvPAZfCHGsRcVAyA3C7Q5CWkzTdeGpPYbhh7DXWi4r",
+    "blockTime": 1798792645,
+    "slot": 0,
+    "genesis": true
+  }
+]
